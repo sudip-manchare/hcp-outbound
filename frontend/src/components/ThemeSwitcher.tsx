@@ -16,6 +16,11 @@ const readTheme = () => (document.documentElement.getAttribute('data-theme') as 
 function applyTheme(next: ThemeId) {
   document.documentElement.setAttribute('data-theme', next);
   try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch { /* storage unavailable */ }
+  const url = new URL(window.location.href);
+  if (url.searchParams.has('theme')) {
+    url.searchParams.delete('theme');
+    window.history.replaceState(window.history.state, '', url);
+  }
   window.dispatchEvent(new Event(THEME_EVENT));
 }
 
@@ -23,13 +28,12 @@ export function ThemeSwitcher() {
   const theme = useSyncExternalStore(subscribe, readTheme, () => DEFAULT_THEME);
 
   return (
-    <div role="radiogroup" aria-label="Color theme" className="flex items-center gap-0.5 rounded-full border border-line bg-subtle p-0.5">
+    <div role="group" aria-label="Color theme" className="flex items-center gap-0.5 rounded-full border border-line bg-subtle p-0.5">
       {THEMES.map((option) => (
         <button
           key={option.id}
           type="button"
-          role="radio"
-          aria-checked={theme === option.id}
+          aria-pressed={theme === option.id}
           title={option.description}
           onClick={() => applyTheme(option.id)}
           className={clsx(

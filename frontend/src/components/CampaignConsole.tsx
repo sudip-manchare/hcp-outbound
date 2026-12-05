@@ -122,8 +122,8 @@ export function CampaignConsole({ onSelectPhysician, selectedNpi: controlledNpi 
         {loadError && <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-xs text-danger-fg"><span>{loadError}</span><button onClick={() => void loadRecords()} className="shrink-0 rounded-md border border-danger-line px-2 py-1 font-semibold hover:bg-surface">Retry</button></div>}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div role="tablist" aria-label="Review filter" className="inline-flex rounded-lg border border-line bg-subtle p-0.5">
-            {filters.map((option) => <button key={option.id} role="tab" aria-selected={filter === option.id} onClick={() => selectFilter(option.id)} className={clsx('inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition', filter === option.id ? 'bg-surface text-fg shadow-sm' : 'text-fg-3 hover:text-fg')}>{option.label}<span className={clsx('rounded-full px-1.5 text-[10px] tabular', filter === option.id ? 'bg-accent-soft text-accent-soft-fg' : 'bg-line text-fg-3')}>{loading ? '…' : counts[option.id]}</span></button>)}
+          <div role="group" aria-label="Review filter" className="inline-flex rounded-lg border border-line bg-subtle p-0.5">
+            {filters.map((option) => <button key={option.id} type="button" aria-pressed={filter === option.id} onClick={() => selectFilter(option.id)} className={clsx('inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition', filter === option.id ? 'bg-surface text-fg shadow-sm' : 'text-fg-3 hover:text-fg')}>{option.label}<span className={clsx('rounded-full px-1.5 text-[10px] tabular', filter === option.id ? 'bg-accent-soft text-accent-soft-fg' : 'bg-line text-fg-3')}>{loading ? '…' : counts[option.id]}</span></button>)}
           </div>
           <label htmlFor="physician-search" className="relative block sm:w-64">
             <span className="sr-only">Search by name, NPI, or specialty</span>
