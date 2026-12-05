@@ -141,11 +141,10 @@ There is no automated CI workflow (no GitHub Actions) yet. PRs are checked by De
 | 2026-11-01 | Campaign and dispute endpoints added. Admin `X-API-Key` auth, security headers, a restricted CORS header list, and a startup check that refuses the default `SECRET_KEY` in production. |
 | 2026-11-23 | Database migrated from Tiger Data PostgreSQL (TimescaleDB + pgvector) to MongoDB Atlas (Motor + Beanie + Atlas Vector Search) ([PR #1](https://github.com/sudip-manchare/hcp-outbound/pull/1)). Tests moved to run offline on mongomock-motor; explicit `init_mongo_db` step added. |
 | 2026-12-04 | Frontend redesigned with a simpler dark layout and theme tokens ([PR #2](https://github.com/sudip-manchare/hcp-outbound/pull/2)). |
+| 2026-12-05 | Frontend lockfile regenerated so `npm ci` works again, and the frontend Dockerfile moved from `node:22-alpine` to `node:24-alpine` to match the engine. |
 
 **Known issues**
 
-- `frontend/package-lock.json` is out of sync with `package.json`, so `npm ci` (used by the frontend Dockerfile) fails. Run `npm install` and commit the updated lockfile.
-- `package.json` requires Node 24.x, but the frontend Dockerfile uses `node:22-alpine`.
 - The frontend doesn't send the admin API key, so admin routes are open in development and unusable in production. Dashboard login is the next step.
 - `pytest` is installed in the production backend image; it should move to a dev-only requirements file.
 
