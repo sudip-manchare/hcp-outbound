@@ -91,9 +91,11 @@ python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 python -m scripts.init_mongo_db                 # once per new database
-python -m scripts.ingest_cms_open_payments --reset   # loads 1,000 CMS records and scores them
+python -m scripts.ingest_cms_open_payments     # loads 1,000 CMS records and scores them
 uvicorn app.main:app --reload                   # http://localhost:8000
 ```
+
+Adding `--reset` to the ingest command wipes every FalsePay collection first, including review status, saved disputes and issued audit links. Use it only on a throwaway database.
 
 ### 2. Frontend
 
