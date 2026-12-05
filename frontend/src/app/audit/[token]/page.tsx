@@ -25,14 +25,13 @@ export default async function AuditPage({ params }: AuditPageProps) {
 
   return (
     <main
-      style={{ background: 'var(--c-bg)', minHeight: '100dvh' }}
-      className="flex min-h-[100dvh] flex-col max-w-xl mx-auto border-x border-[var(--c-border)] bg-[var(--c-surface)]"
+      className="flex min-h-[100dvh] flex-col max-w-xl mx-auto border-x border-line bg-surface"
     >
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-10 border-b border-[var(--c-border)] bg-[#071720]/95 px-4 h-14 flex items-center gap-2 backdrop-blur">
-        <Image src="/falsepay-fp-white.png" width={28} height={28} alt="" className="h-7 w-7 rounded-lg bg-[#102d39] p-0.5" priority />
-        <span className="text-sm font-bold tracking-[-.03em] text-[var(--c-text-primary)]">FalsePay</span>
-        <span className="ml-auto text-[11px] text-[var(--c-text-muted)] font-mono truncate">Secure review</span>
+      <header className="sticky top-0 z-10 border-b border-line bg-surface/90 px-4 h-14 flex items-center gap-2 backdrop-blur">
+        <Image src="/falsepay-fp-white.png" width={28} height={28} alt="" className="h-7 w-7 rounded-lg bg-[#14131f] p-0.5" priority />
+        <span className="text-sm font-semibold tracking-[-.02em] text-fg">FalsePay</span>
+        <span className="ml-auto text-[11px] text-fg-3 font-mono truncate">Secure review</span>
       </header>
 
       {/* Interactive mobile audit & dispute flow */}
@@ -41,8 +40,8 @@ export default async function AuditPage({ params }: AuditPageProps) {
       />
 
       {/* Footer */}
-      <footer className="border-t border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-4 py-3 text-center">
-        <p className="text-xs text-[var(--c-text-muted)]">
+      <footer className="border-t border-line bg-subtle px-4 py-3 text-center">
+        <p className="text-xs text-fg-3">
           Secure review workspace · CMS Open Payments records
         </p>
       </footer>

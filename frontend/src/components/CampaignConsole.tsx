@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Filter, RefreshCw, Search, Users } from 'lucide-react';
+import { ChevronLeft, ChevronRight, DollarSign, Flag, RefreshCw, Search, Users } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { Physician } from '@/lib/types';
 import { getDoctors, pullLatestCmsData } from '@/lib/api';
@@ -14,7 +14,7 @@ interface CampaignConsoleProps {
 }
 
 const filters = [
-  { id: 'all', label: 'All records' },
+  { id: 'all', label: 'All' },
   { id: 'needs-review', label: 'Needs review' },
 ] as const;
 type FilterId = typeof filters[number]['id'];
@@ -93,27 +93,68 @@ export function CampaignConsole({ onSelectPhysician, selectedNpi: controlledNpi 
     }
   };
 
-  return <div className="rounded-[20px] border border-[var(--c-border)] bg-[var(--c-surface)] p-5 shadow-[0_18px_50px_rgba(0,0,0,.2)] sm:p-6">
-    <div className="flex flex-wrap items-start justify-between gap-4">
-      <div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[#78e3d7]">Outreach queue</p>{/* FIX: Changed h1 to h2. The page already renders an h1 in EmptyWorkspace/AuditCard.
-    Multiple h1 elements break screen-reader navigation and heading hierarchy (WCAG 1.3.1). */}
-<h2 className="mt-1 text-2xl font-bold tracking-[-.035em] text-[var(--c-text-primary)]">Prioritize a thoughtful review.</h2><p className="mt-1 max-w-xl text-sm leading-5 text-[var(--c-text-secondary)]">The Needs review tab contains clinicians with payments flagged as outliers by the current Isolation Forest run.</p></div>
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <button onClick={() => void handlePullLatest()} disabled={ingesting} className={clsx('inline-flex min-h-9 items-center gap-2 rounded-lg border px-3 text-xs font-semibold transition', ingesting ? 'cursor-not-allowed border-[var(--c-border)] bg-[#17323d] text-[var(--c-text-muted)]' : 'border-[#22625f] bg-[#0d373a] text-[#78e3d7] hover:bg-[#12464a]')}>
+  const flaggedCount = physicians.filter((physician) => (physician.risk_score ?? 0) > 0).length;
+  const reportedTotal = physicians.reduce((sum, physician) => sum + physician.total_amount, 0);
+  const counts: Record<FilterId, number> = { all: physicians.length, 'needs-review': flaggedCount };
+
+  return <div className="space-y-4">
+    <div className="grid grid-cols-3 gap-3">
+      <Kpi icon={<Users size={15} />} label="Clinicians" value={loading ? '—' : physicians.length.toLocaleString()} />
+      <Kpi icon={<Flag size={15} />} label="Need review" value={loading ? '—' : flaggedCount.toLocaleString()} tone="warning" />
+      <Kpi icon={<DollarSign size={15} />} label="Total reported" value={loading ? '—' : formatCompactCurrency(reportedTotal)} />
+    </div>
+
+    <div className="card">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <div>
+          <h2 className="text-base font-semibold text-fg">Review queue</h2>
+          <p className="mt-0.5 text-xs text-fg-3">Clinicians with CMS-reported payments, sorted by amount.</p>
+        </div>
+        <button onClick={() => void handlePullLatest()} disabled={ingesting} className="inline-flex h-9 items-center gap-2 rounded-lg bg-accent px-3.5 text-sm font-medium text-on-accent shadow-sm transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60">
           <RefreshCw size={14} className={ingesting ? 'animate-spin' : ''} />
-          {ingesting ? 'Pulling CMS data…' : 'Pull most recent data'}
+          {ingesting ? 'Syncing…' : 'Sync CMS data'}
         </button>
       </div>
+
+      <div className="space-y-4 p-5">
+        {ingestionMessage && <p role="status" className="rounded-lg border border-line bg-success-soft px-3 py-2 text-xs leading-5 text-success-fg">{ingestionMessage}</p>}
+        {ingestionError && <p role="alert" className="rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-xs text-danger-fg">{ingestionError}</p>}
+        {loadError && <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-xs text-danger-fg"><span>{loadError}</span><button onClick={() => void loadRecords()} className="shrink-0 rounded-md border border-danger-line px-2 py-1 font-semibold hover:bg-surface">Retry</button></div>}
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div role="group" aria-label="Review filter" className="inline-flex rounded-lg border border-line bg-subtle p-0.5">
+            {filters.map((option) => <button key={option.id} type="button" aria-pressed={filter === option.id} onClick={() => selectFilter(option.id)} className={clsx('inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition', filter === option.id ? 'bg-surface text-fg shadow-sm' : 'text-fg-3 hover:text-fg')}>{option.label}<span className={clsx('rounded-full px-1.5 text-[10px] tabular', filter === option.id ? 'bg-accent-soft text-accent-soft-fg' : 'bg-line text-fg-3')}>{loading ? '…' : counts[option.id]}</span></button>)}
+          </div>
+          <label htmlFor="physician-search" className="relative block sm:w-64">
+            <span className="sr-only">Search by name, NPI, or specialty</span>
+            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-3" />
+            <input id="physician-search" value={query} onChange={(event) => updateQuery(event.target.value)} placeholder="Search name, NPI, specialty" aria-label="Search by name, NPI, or specialty" className="h-9 w-full rounded-lg border border-line bg-surface pl-9 pr-3 text-sm text-fg placeholder:text-fg-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20" />
+          </label>
+        </div>
+
+        {loading ? <div className="grid min-h-72 place-items-center rounded-xl border border-dashed border-line"><div className="text-center"><Spinner size={22} className="mx-auto" /><p className="mt-3 text-xs text-fg-3">Loading records…</p></div></div> : <>
+          <DoctorTable physicians={visiblePhysicians} selectedNpi={activeNpi} onSelect={handleSelect} />
+          {filteredPhysicians.length > 0 && <nav aria-label="Review queue pagination" className="flex items-center justify-between gap-3 text-xs">
+            <p className="text-fg-3">Showing <span className="font-medium text-fg-2">{firstVisible}–{lastVisible}</span> of {filteredPhysicians.length}</p>
+            <div className="flex items-center gap-1.5">
+              <button onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={currentPage === 1} aria-label="Previous" className="grid h-8 w-8 place-items-center rounded-lg border border-line text-fg-2 transition hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"><ChevronLeft size={15} /></button>
+              <span className="px-1.5 text-fg-3 tabular">{currentPage} / {totalPages}</span>
+              <button onClick={() => setPage((current) => Math.min(totalPages, current + 1))} disabled={currentPage === totalPages} aria-label="Next" className="grid h-8 w-8 place-items-center rounded-lg border border-line text-fg-2 transition hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"><ChevronRight size={15} /></button>
+            </div>
+          </nav>}
+        </>}
+      </div>
     </div>
-    {ingestionMessage && <p role="status" className="mt-4 rounded-lg border border-[#22625f] bg-[#0d373a] px-3 py-2 text-xs text-[#78e3d7]">{ingestionMessage}</p>}
-    {ingestionError && <p role="alert" className="mt-4 rounded-lg border border-[#663d42] bg-[#351f28] px-3 py-2 text-xs text-[#f5aaa5]">{ingestionError}</p>}
-    {loadError && <div role="alert" className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-[#663d42] bg-[#351f28] px-3 py-2 text-xs text-[#f5aaa5]"><span>{loadError}</span><button onClick={() => void loadRecords()} className="shrink-0 rounded border border-[#9f5b5e] px-2 py-1 font-semibold hover:bg-[#4a2830]">Retry</button></div>}
-
-
-    <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div className="flex items-center gap-2"><Users size={16} className="text-[#78e3d7]" /><div><h2 className="text-sm font-semibold text-[var(--c-text-primary)]">Review queue</h2><p className="text-xs text-[var(--c-text-muted)]">{filteredPhysicians.length} of {physicians.length || '—'} HCP records</p></div></div><label htmlFor="physician-search" className="relative block sm:w-56">{/* FIX: Added htmlFor + id to associate label with input, satisfying WCAG 3.3.2 (Labels or Instructions). placeholder alone is not a label. */}<span className="sr-only">Search by name, NPI, or specialty</span><Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--c-text-dim)]" /><input id="physician-search" value={query} onChange={(event) => updateQuery(event.target.value)} placeholder="Search name, NPI, specialty" aria-label="Search by name, NPI, or specialty" className="w-full rounded-lg border border-[var(--c-border)] bg-[#071720] py-2 pl-9 pr-3 text-xs text-[var(--c-text-primary)] placeholder:text-[var(--c-text-dim)]" /></label></div>
-    <div className="mt-3 flex items-center gap-1 overflow-x-auto pb-1"><Filter size={14} className="mr-1 shrink-0 text-[var(--c-text-muted)]" />{filters.map((item) => <button key={item.id} onClick={() => selectFilter(item.id)} aria-pressed={filter === item.id} className={clsx('shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition', filter === item.id ? 'bg-[#3bd0bd] text-[#071720]' : 'bg-[#153542] text-[var(--c-text-secondary)] hover:bg-[#1d4652]')}>{item.label}</button>)}</div>
-
-    <div className="mt-3">{loading ? <div className="grid min-h-72 place-items-center rounded-xl border border-dashed border-[var(--c-border)]"><div className="text-center"><Spinner size={24} className="mx-auto" /><p className="mt-3 text-xs text-[var(--c-text-muted)]">Loading records…</p></div></div> : <><DoctorTable physicians={visiblePhysicians} selectedNpi={activeNpi} onSelect={handleSelect} />{filteredPhysicians.length > 0 && <nav aria-label="Review queue pagination" className="mt-3 flex items-center justify-between gap-3 text-xs"><p className="text-[var(--c-text-muted)]">Showing {firstVisible}–{lastVisible} of {filteredPhysicians.length}</p><div className="flex items-center gap-2"><button onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={currentPage === 1} className="rounded-lg border border-[var(--c-border)] px-3 py-1.5 font-medium text-[var(--c-text-secondary)] disabled:cursor-not-allowed disabled:opacity-50">Previous</button><span className="text-[var(--c-text-muted)]">Page {currentPage} of {totalPages}</span><button onClick={() => setPage((current) => Math.min(totalPages, current + 1))} disabled={currentPage === totalPages} className="rounded-lg border border-[var(--c-border)] px-3 py-1.5 font-medium text-[var(--c-text-secondary)] disabled:cursor-not-allowed disabled:opacity-50">Next</button></div></nav>}</>}</div>
-
   </div>;
+}
+
+function Kpi({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string; tone?: 'warning' }) {
+  return <div className="card px-4 py-3.5">
+    <div className="flex items-center gap-1.5 text-xs font-medium text-fg-3"><span className={tone === 'warning' ? 'text-warning' : 'text-accent'}>{icon}</span>{label}</div>
+    <p className="mt-1.5 text-2xl font-semibold tracking-[-.02em] text-fg tabular">{value}</p>
+  </div>;
+}
+
+function formatCompactCurrency(value: number) {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }

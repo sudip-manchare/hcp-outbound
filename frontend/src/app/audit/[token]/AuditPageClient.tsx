@@ -46,8 +46,8 @@ export function AuditPageClient({ auditToken }: AuditPageClientProps) {
 
   return (
     <div className="flex-1 flex flex-col">
-      {loading && <p className="p-6 text-sm text-[var(--c-text-muted)]">Loading secure review…</p>}
-      {error && <p role="alert" className="m-5 rounded-lg border border-[#663d42] bg-[#351f28] px-3 py-2 text-xs text-[#f5aaa5]">{error}</p>}
+      {loading && <p className="p-6 text-sm text-fg-3">Loading secure review…</p>}
+      {error && <p role="alert" className="m-5 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-xs text-danger-fg">{error}</p>}
       {!loading && physician && step === 'audit' && (
         <AuditCard
           physician={physician}

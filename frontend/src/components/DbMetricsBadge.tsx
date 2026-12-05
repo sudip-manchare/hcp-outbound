@@ -22,7 +22,7 @@ function Ticker({ value, suffix }: { value: number; suffix: string }) {
   }, [value]);
 
   return (
-    <span className="font-mono tabular-nums text-orange-400 font-bold">
+    <span className="font-mono tabular-nums text-accent font-bold">
       {displayed.toFixed(1)}{suffix}
     </span>
   );
@@ -33,25 +33,25 @@ export function DbMetricsBadge({ metrics, className }: DbMetricsBadgeProps) {
     <div
       className={clsx(
         'flex items-center gap-3 px-3 py-2 rounded-lg',
-        'bg-[#fff8f2] border border-[#f1d7c2]',
+        'bg-subtle border border-line',
         className,
       )}
     >
       <div className="flex items-center gap-1.5">
-        <div className="tiger-dot animate-pulse-glow" />
-        <Database size={13} className="text-orange-400" />
-        <span className="text-xs font-medium text-[#a4511e]">MongoDB Atlas</span>
+        <span className="h-1.5 w-1.5 rounded-full bg-success" />
+        <Database size={13} className="text-accent" />
+        <span className="text-xs font-medium text-fg-2">MongoDB Atlas</span>
       </div>
-      <div className="h-3 w-px bg-[#ecd2be]" />
+      <div className="h-3 w-px bg-line" />
       <div className="flex items-center gap-1 text-xs">
-        <Zap size={11} className="text-[#bd7c1d]" />
+        <Zap size={11} className="text-warning" />
         <Ticker value={metrics.query_ms} suffix="ms" />
-        <span className="text-[var(--c-text-muted)]">query</span>
+        <span className="text-fg-3">query</span>
       </div>
-      <div className="h-3 w-px bg-[#ecd2be]" />
+      <div className="h-3 w-px bg-line" />
       <div className="flex items-center gap-1 text-xs">
-        <span className="text-[#0b3655] font-mono font-bold">{metrics.vector_scored_payments.toLocaleString()}</span>
-        <span className="text-[var(--c-text-muted)]">vector scored</span>
+        <span className="text-fg font-mono font-bold">{metrics.vector_scored_payments.toLocaleString()}</span>
+        <span className="text-fg-3">vector scored</span>
       </div>
     </div>
   );

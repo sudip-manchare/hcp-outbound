@@ -1,18 +1,20 @@
 import type { Metadata, Viewport } from 'next';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
+import { Fraunces } from 'next/font/google';
 import './globals.css';
 
+const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap' });
+
 export const metadata: Metadata = {
-  title: 'FalsePay — AI Sunshine Dispute Advocate',
+  title: 'FalsePay — Open Payments review for clinicians',
   description:
-    'HCP Outbound Engagement Engine: CMS Open Payments Audit & Defense Guard powered by MongoDB Atlas and Atlas Vector Search.',
+    'Review CMS Open Payments records, see which entries an AI model flagged as unusual, and prepare dispute notices.',
   robots: 'noindex',
 };
 
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: '#071720',
+  themeColor: '#09090b',
 };
 
 export default function RootLayout({
@@ -23,12 +25,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable}`}
-      style={{ colorScheme: 'dark' }}
+      className={`${GeistSans.variable} ${GeistMono.variable} ${fraunces.variable}`}
     >
-      <head>
-        <meta name="color-scheme" content="dark" />
-      </head>
       <body className={GeistSans.className}>{children}</body>
     </html>
   );

@@ -54,7 +54,7 @@ export function AnimatedNumber({
   }, [value, duration]);
 
   return (
-    <span className={clsx('font-mono-feature tabular-nums', className)}>
+    <span className={clsx('tabular-nums', className)}>
       {format(displayed)}
     </span>
   );
