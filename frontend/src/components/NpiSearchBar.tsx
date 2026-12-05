@@ -57,7 +57,7 @@ export function NpiSearchBar({ onResult }: NpiSearchBarProps) {
       <div className="relative">
         <Search
           size={15}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-3 pointer-events-none"
         />
         <input
           type="text"
@@ -66,23 +66,23 @@ export function NpiSearchBar({ onResult }: NpiSearchBarProps) {
           value={query}
           onChange={handleChange}
           className={clsx(
-            'w-full bg-[#071720] border rounded-lg pl-9 pr-10 py-2.5 text-sm',
-            'text-[var(--c-text-primary)] placeholder:text-[var(--c-text-dim)]',
+            'w-full bg-surface border rounded-lg pl-9 pr-10 py-2.5 text-sm',
+            'text-fg placeholder:text-fg-3',
             'focus:outline-none focus:ring-2 transition-all',
-            status === 'success' && 'border-[#0d9388] focus:ring-[#0d9388]/20',
-            status === 'error' && 'border-[#bf4d4a] focus:ring-[#bf4d4a]/20',
-            status === 'loading' && 'border-[#0b3655] focus:ring-[#0b3655]/20',
-            status === 'idle' && 'border-[var(--c-border)] focus:ring-[#0d9388]/20',
+            status === 'success' && 'border-success focus:ring-success/20',
+            status === 'error' && 'border-danger-line focus:ring-danger-fg/20',
+            status === 'loading' && 'border-accent focus:ring-accent/20',
+            status === 'idle' && 'border-line focus:ring-accent/20',
           )}
           aria-label="NPI Number Search"
           aria-describedby={result ? 'npi-result' : undefined}
         />
         <div className="absolute right-3 top-1/2 -translate-y-1/2">
           {status === 'loading' && <Spinner size={16} />}
-          {status === 'success' && <CheckCircle size={16} className="text-emerald-400" />}
-          {status === 'error' && <AlertCircle size={16} className="text-red-400" />}
+          {status === 'success' && <CheckCircle size={16} className="text-success" />}
+          {status === 'error' && <AlertCircle size={16} className="text-danger-fg" />}
           {query && status === 'idle' && (
-            <button onClick={clear} className="text-[var(--c-text-muted)] hover:text-[var(--c-text-primary)]" aria-label="Clear">
+            <button onClick={clear} className="text-fg-3 hover:text-fg" aria-label="Clear">
               <X size={14} />
             </button>
           )}
@@ -93,18 +93,18 @@ export function NpiSearchBar({ onResult }: NpiSearchBarProps) {
       {result && (
         <div
           id="npi-result"
-          className="rounded-lg border border-[#22625f] bg-[#0d373a] p-3 space-y-1 animate-slide-up"
+          className="rounded-lg border border-line bg-success-soft p-3 space-y-1 animate-slide-up"
           role="status"
           aria-live="polite"
         >
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-[var(--c-text-primary)]">{result.legal_name}</span>
-            <span className="text-xs text-[#78e3d7] flex items-center gap-1">
+            <span className="text-sm font-semibold text-fg">{result.legal_name}</span>
+            <span className="text-xs text-success-fg flex items-center gap-1">
               <CheckCircle size={11} /> NPPES Verified
             </span>
           </div>
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--c-text-secondary)]">
-            <span className="text-[#78e3d7] font-mono">{result.npi}</span>
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-fg-2">
+            <span className="text-success-fg font-mono">{result.npi}</span>
             <span>{result.taxonomy_desc}</span>
             <span>{result.address.city}, {result.address.state}</span>
           </div>
@@ -112,10 +112,10 @@ export function NpiSearchBar({ onResult }: NpiSearchBarProps) {
       )}
 
       {status === 'error' && (
-        <p className="text-xs text-[#bf4d4a] pl-1" role="alert">{errorMsg}</p>
+        <p className="text-xs text-danger-fg pl-1" role="alert">{errorMsg}</p>
       )}
       {query.length > 0 && query.length < 10 && (
-        <p className="text-xs text-[var(--c-text-muted)] pl-1">{10 - query.length} more digits needed</p>
+        <p className="text-xs text-fg-3 pl-1">{10 - query.length} more digits needed</p>
       )}
     </div>
   );

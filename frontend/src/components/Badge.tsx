@@ -10,29 +10,19 @@ interface BadgeProps {
 }
 
 const VARIANT_STYLES: Record<BadgeVariant, string> = {
-  verified: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
-  mismatch: 'bg-red-500/15 text-red-400 border border-red-500/30',
-  velocity: 'bg-amber-500/15 text-amber-400 border border-amber-500/30',
-  unreviewed: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
-  critical: 'bg-red-500/20 text-red-300 border border-red-500/40',
-  high: 'bg-orange-500/15 text-orange-400 border border-orange-500/30',
-  medium: 'bg-amber-500/15 text-amber-400 border border-amber-500/30',
-  low: 'bg-slate-500/15 text-slate-400 border border-slate-500/30',
-  specialty: 'bg-blue-500/15 text-blue-400 border border-blue-500/30',
-  tiger: 'bg-orange-500/15 text-orange-400 border border-orange-500/30',
-};
-
-const VARIANT_ICONS: Partial<Record<BadgeVariant, string>> = {
-  verified: '✓',
-  mismatch: '⚠',
-  velocity: '⚡',
-  critical: '🔴',
-  high: '🟠',
-  unreviewed: '⏳',
+  verified: 'bg-success-soft text-success-fg',
+  mismatch: 'bg-danger-soft text-danger-fg',
+  velocity: 'bg-warning-soft text-warning-fg',
+  unreviewed: 'bg-warning-soft text-warning-fg',
+  critical: 'bg-danger-soft text-danger-fg',
+  high: 'bg-danger-soft text-danger-fg',
+  medium: 'bg-warning-soft text-warning-fg',
+  low: 'bg-subtle text-fg-3',
+  specialty: 'bg-accent-soft text-accent-soft-fg',
+  tiger: 'bg-accent-soft text-accent-soft-fg',
 };
 
 export function Badge({ variant, label, className, size = 'sm' }: BadgeProps) {
-  const icon = VARIANT_ICONS[variant];
   return (
     <span
       className={clsx(
@@ -42,7 +32,6 @@ export function Badge({ variant, label, className, size = 'sm' }: BadgeProps) {
         className,
       )}
     >
-      {icon && <span aria-hidden>{icon}</span>}
       {label}
     </span>
   );

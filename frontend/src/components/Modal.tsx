@@ -59,7 +59,7 @@ export function Modal({
     >
       <div
         className={clsx(
-          'glass-strong rounded-xl p-6 w-full',
+          'card rounded-xl p-6 w-full',
           className,
         )}
         onClick={(e) => e.stopPropagation()}
@@ -67,11 +67,11 @@ export function Modal({
         {(title || lightDismiss) && (
           <div className="flex items-center justify-between mb-5">
             {title && (
-              <h2 className="text-lg font-semibold text-[var(--c-text-primary)]">{title}</h2>
+              <h2 className="text-lg font-semibold text-fg">{title}</h2>
             )}
             <button
               onClick={onClose}
-              className="ml-auto p-1.5 rounded-lg hover:bg-[#f1f6f7] text-[var(--c-text-muted)] hover:text-[var(--c-text-primary)] transition-colors"
+              className="ml-auto p-1.5 rounded-lg hover:bg-subtle text-fg-3 hover:text-fg transition-colors"
               aria-label="Close"
             >
               <X size={18} />
