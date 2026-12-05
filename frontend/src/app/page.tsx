@@ -11,7 +11,6 @@ import { CampaignConsole } from '@/components/CampaignConsole';
 import { AuditCard } from '@/components/AuditCard';
 import { DisputeNoticeModal } from '@/components/DisputeNoticeModal';
 import { EnrollmentConfirmation } from '@/components/EnrollmentConfirmation';
-import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { enrichNpi, generateDispute } from '@/lib/api';
 
 export default function Home() {
@@ -97,7 +96,6 @@ export default function Home() {
               <a href="#how-it-works" className="transition hover:text-fg">How it works</a>
             </nav>
           </div>
-          <ThemeSwitcher />
         </div>
       </header>
 
