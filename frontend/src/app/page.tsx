@@ -42,12 +42,17 @@ export default function Home() {
     return () => { cancelled = true; };
   }, [selectedNpi]);
 
-  const selectPhysician = useCallback((physician: Physician) => {
-    setWorkspaceOpen(true);
-    if (!window.matchMedia?.('(min-width: 1280px)').matches) workspaceRef.current?.scrollIntoView?.({
+  useEffect(() => {
+    if (!workspaceOpen || !selectedNpi) return;
+    if (window.matchMedia?.('(min-width: 1280px)').matches) return;
+    workspaceRef.current?.scrollIntoView?.({
       behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start',
     });
+  }, [selectedNpi, workspaceOpen]);
+
+  const selectPhysician = useCallback((physician: Physician) => {
+    setWorkspaceOpen(true);
     if (physician.npi === selectedNpi) return;
     setRegistryLoading(true);
     setRegistryError(null);

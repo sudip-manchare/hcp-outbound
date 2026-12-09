@@ -53,3 +53,13 @@ it('manually toggles the review workspace from the title bar', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Show review workspace' }));
   expect(workspace).not.toHaveClass('hidden');
 });
+
+it('scrolls to the workspace when a selection reopens it', () => {
+  const scrollIntoView = vi.fn();
+  Object.defineProperty(window.HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView });
+  vi.mocked(enrichNpi).mockResolvedValueOnce(physician('1111111111').nppes);
+  render(<Home />);
+  fireEvent.click(screen.getByRole('button', { name: 'Hide review workspace' }));
+  fireEvent.click(screen.getByRole('button', { name: '1111111111' }));
+  expect(scrollIntoView).toHaveBeenCalled();
+});
