@@ -11,6 +11,19 @@ const nextConfig: NextConfig = {
     // Type checking runs separately via `npm run type-check`
     ignoreBuildErrors: false,
   },
+  async headers() {
+    return [
+      {
+        source: '/audit/:path*',
+        headers: [
+          {
+            key: 'Referrer-Policy',
+            value: 'no-referrer',
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
