@@ -46,9 +46,10 @@ it('keeps CMS information when the registry lookup fails', async () => {
 
 it('manually toggles the review workspace from the title bar', () => {
   render(<Home />);
-  expect(screen.getByLabelText('Physician audit workspace')).toBeInTheDocument();
+  const workspace = screen.getByLabelText('Physician audit workspace');
+  expect(workspace).not.toHaveClass('hidden');
   fireEvent.click(screen.getByRole('button', { name: 'Hide review workspace' }));
-  expect(screen.queryByLabelText('Physician audit workspace')).not.toBeInTheDocument();
+  expect(workspace).toHaveClass('hidden');
   fireEvent.click(screen.getByRole('button', { name: 'Show review workspace' }));
-  expect(screen.getByLabelText('Physician audit workspace')).toBeInTheDocument();
+  expect(workspace).not.toHaveClass('hidden');
 });

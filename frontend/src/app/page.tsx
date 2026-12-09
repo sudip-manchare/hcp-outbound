@@ -95,8 +95,7 @@ export default function Home() {
 
       <div className={clsx('mx-auto grid max-w-7xl items-start gap-6 px-4 pb-16 sm:px-6', workspaceOpen && 'xl:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]')}>
         <section id="queue" aria-label="Campaign review queue" className="min-w-0 scroll-mt-20"><CampaignConsole onSelectPhysician={selectPhysician} selectedNpi={selectedPhysician?.npi ?? null} /></section>
-        {workspaceOpen && (
-          <section id="review-workspace" ref={workspaceRef} aria-label="Physician audit workspace" className="min-w-0 scroll-mt-20 xl:sticky xl:top-20">
+        <section id="review-workspace" ref={workspaceRef} aria-label="Physician audit workspace" className={clsx('min-w-0 scroll-mt-20 xl:sticky xl:top-20', !workspaceOpen && 'hidden')}>
             <div className="card overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
                 <div className="min-w-0">
@@ -115,8 +114,7 @@ export default function Home() {
               {workflowError && <p role="alert" className="mx-5 mt-4 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-xs text-danger-fg">{workflowError}</p>}
               <div className="xl:max-h-[calc(100vh-11rem)] xl:overflow-y-auto"><AnimatePresence mode="wait">{!selectedPhysician ? <EmptyWorkspace key="empty" /> : <motion.div key={`${selectedPhysician.npi}-${step}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .16 }} className="w-full min-w-0">{step === 'audit' && <AuditCard physician={selectedPhysician} auditToken={activeToken ?? ''} onDispute={handleDispute} loadingDispute={loadingDispute} />}{step === 'notice' && disputeNotice && <DisputeNoticeModal notice={disputeNotice} onContinue={handleEnroll} inline />}{step === 'enrolled' && <EnrollmentConfirmation physician={selectedPhysician} />}</motion.div>}</AnimatePresence></div>
             </div>
-          </section>
-        )}
+        </section>
       </div>
 
       <footer className="border-t border-line">
