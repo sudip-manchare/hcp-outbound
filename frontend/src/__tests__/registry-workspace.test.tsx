@@ -44,15 +44,17 @@ it('keeps CMS information when the registry lookup fails', async () => {
   await waitFor(() => expect(screen.getByTestId('profile')).toHaveTextContent('CMS name 123'));
 });
 
-it('manually toggles the review workspace inside the workspace rail', () => {
+it('manually toggles the review workspace inside the workspace rail', async () => {
   const { container } = render(<Home />);
   expect(within(screen.getByRole('banner')).queryByRole('button', { name: /review workspace/i })).not.toBeInTheDocument();
   const panel = container.querySelector('#review-workspace-panel');
   expect(panel).not.toHaveClass('hidden');
   fireEvent.click(screen.getByRole('button', { name: 'Hide review workspace' }));
   expect(panel).toHaveClass('hidden');
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Show review workspace' })).toHaveFocus());
   fireEvent.click(screen.getByRole('button', { name: 'Show review workspace' }));
   expect(panel).not.toHaveClass('hidden');
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Hide review workspace' })).toHaveFocus());
 });
 
 it('scrolls to the workspace when a selection reopens it or is reselected', async () => {

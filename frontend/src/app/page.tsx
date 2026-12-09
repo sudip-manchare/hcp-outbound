@@ -15,6 +15,8 @@ import { enrichNpi, generateDispute } from '@/lib/api';
 
 export default function Home() {
   const workspaceRef = useRef<HTMLElement>(null);
+  const hideWorkspaceButtonRef = useRef<HTMLButtonElement>(null);
+  const showWorkspaceButtonRef = useRef<HTMLButtonElement>(null);
   const [selectedPhysician, setSelectedPhysician] = useState<Physician | null>(null);
   const [auditToken, setAuditToken] = useState<string | null>(null);
   const [step, setStep] = useState<PortalStep>('audit');
@@ -86,6 +88,16 @@ export default function Home() {
     setStep('enrolled');
   }, []);
 
+  const hideWorkspace = () => {
+    setWorkspaceOpen(false);
+    window.setTimeout(() => showWorkspaceButtonRef.current?.focus(), 0);
+  };
+
+  const showWorkspace = () => {
+    setWorkspaceOpen(true);
+    window.setTimeout(() => hideWorkspaceButtonRef.current?.focus(), 0);
+  };
+
   const resetWorkspace = () => {
     setRegistryLoading(false);
     setRegistryError(null);
@@ -115,7 +127,7 @@ export default function Home() {
                 <div className="flex items-center gap-1.5">
                   {selectedPhysician && activeToken && <Link href={`/audit/${activeToken}`} target="_blank" className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-fg-2 transition hover:border-line-strong hover:text-fg"><ExternalLink size={13} />Open portal</Link>}
                   {selectedPhysician && <button onClick={resetWorkspace} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-fg-2 transition hover:bg-subtle hover:text-fg"><X size={13} />Clear</button>}
-                  <button type="button" onClick={() => setWorkspaceOpen(false)} aria-expanded="true" aria-controls="review-workspace-panel" aria-label="Hide review workspace" className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-fg-2 transition hover:bg-subtle hover:text-fg"><PanelRightClose size={13} />Hide</button>
+                  <button ref={hideWorkspaceButtonRef} type="button" onClick={hideWorkspace} aria-expanded="true" aria-controls="review-workspace-panel" aria-label="Hide review workspace" className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-fg-2 transition hover:bg-subtle hover:text-fg"><PanelRightClose size={13} />Hide</button>
                 </div>
               </div>
               {selectedPhysician && <WorkflowSteps step={step} />}
@@ -125,7 +137,7 @@ export default function Home() {
               <div className="xl:max-h-[calc(100vh-11rem)] xl:overflow-y-auto"><AnimatePresence mode="wait">{!selectedPhysician ? <EmptyWorkspace key="empty" /> : <motion.div key={`${selectedPhysician.npi}-${step}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .16 }} className="w-full min-w-0">{step === 'audit' && <AuditCard physician={selectedPhysician} auditToken={activeToken ?? ''} onDispute={handleDispute} loadingDispute={loadingDispute} />}{step === 'notice' && disputeNotice && <DisputeNoticeModal notice={disputeNotice} onContinue={handleEnroll} inline />}{step === 'enrolled' && <EnrollmentConfirmation physician={selectedPhysician} />}</motion.div>}</AnimatePresence></div>
           </div>
           <div className={clsx('flex justify-end', workspaceOpen && 'hidden')}>
-            <button type="button" onClick={() => setWorkspaceOpen(true)} aria-expanded="false" aria-controls="review-workspace-panel" aria-label="Show review workspace" className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-fg-2 shadow-sm transition hover:border-line-strong hover:text-fg xl:h-72 xl:w-full xl:flex-col xl:justify-center xl:px-0">
+            <button ref={showWorkspaceButtonRef} type="button" onClick={showWorkspace} aria-expanded="false" aria-controls="review-workspace-panel" aria-label="Show review workspace" className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-fg-2 shadow-sm transition hover:border-line-strong hover:text-fg xl:h-72 xl:w-full xl:flex-col xl:justify-center xl:px-0">
               <PanelRightOpen size={15} />
               <span className="text-xs font-medium xl:rotate-180 xl:[writing-mode:vertical-rl]">Review workspace</span>
             </button>
