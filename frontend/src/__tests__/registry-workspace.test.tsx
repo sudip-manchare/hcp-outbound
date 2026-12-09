@@ -43,3 +43,12 @@ it('keeps CMS information when the registry lookup fails', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Showing the retained CMS information');
   await waitFor(() => expect(screen.getByTestId('profile')).toHaveTextContent('CMS name 123'));
 });
+
+it('manually toggles the review workspace from the title bar', () => {
+  render(<Home />);
+  expect(screen.getByLabelText('Physician audit workspace')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Hide review workspace' }));
+  expect(screen.queryByLabelText('Physician audit workspace')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Show review workspace' }));
+  expect(screen.getByLabelText('Physician audit workspace')).toBeInTheDocument();
+});
