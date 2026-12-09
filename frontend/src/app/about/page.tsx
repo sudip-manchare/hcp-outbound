@@ -77,7 +77,7 @@ export default function AboutPage() {
       </section>
 
       <section className="border-t border-line">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+        <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-medium uppercase tracking-[.12em] text-fg-3">Project posts</p>
             <h2 className="font-display mt-2 text-3xl text-fg">Follow the build story</h2>
