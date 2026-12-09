@@ -12,6 +12,7 @@ export async function generateMetadata({ params }: AuditPageProps): Promise<Meta
     title: 'Secure Audit Portal | FalsePay',
     description: 'Review your CMS Open Payments entries and dispute any unauthorized charges.',
     robots: 'noindex,nofollow',
+    referrer: 'no-referrer',
   };
 }
 
