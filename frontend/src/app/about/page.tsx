@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { Award, ExternalLink, FileCheck2, ShieldCheck, Sparkles, UserRoundCheck } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
 
@@ -58,8 +59,14 @@ export default function AboutPage() {
           <div className="card p-5 text-center">
             <p className="text-xs font-medium uppercase tracking-[.12em] text-fg-3">Created by</p>
             <div className="mt-3 grid gap-3 text-sm">
-              <div><p className="font-semibold text-fg">Sudip Manchare</p><p className="mt-0.5 text-fg-2">Frontend and deployment</p></div>
-              <div><p className="font-semibold text-fg">Jaideep Manupati</p><p className="mt-0.5 text-fg-2">Backend and databases</p></div>
+              <div className="flex items-center justify-center gap-3 text-left">
+                <Image src="https://avatars.githubusercontent.com/u/108133292?v=4" alt="Sudip Manchare's GitHub profile" width={80} height={80} className="h-10 w-10 rounded-full border border-line object-cover" />
+                <div><p className="font-semibold text-fg">Sudip Manchare</p><p className="mt-0.5 text-fg-2">Frontend and deployment</p></div>
+              </div>
+              <div className="flex items-center justify-center gap-3 text-left">
+                <Image src="https://avatars.githubusercontent.com/u/136230950?v=4" alt="Jaideep Manupati's GitHub profile" width={80} height={80} className="h-10 w-10 rounded-full border border-line object-cover" />
+                <div><p className="font-semibold text-fg">Jaideep Manupati</p><p className="mt-0.5 text-fg-2">Backend and databases</p></div>
+              </div>
             </div>
           </div>
           <a href="https://devpost.com/software/falsepay" target="_blank" rel="noreferrer" className="card group flex items-center justify-between gap-3 p-5 text-left transition hover:border-line-strong">

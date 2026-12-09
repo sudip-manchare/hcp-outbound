@@ -6,6 +6,15 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? '.next',
   // Produces a minimal traced runtime for the production Docker image.
   output: 'standalone',
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'avatars.githubusercontent.com',
+        pathname: '/u/**',
+      },
+    ],
+  },
   typescript: {
     // Test files use jest-dom matchers which need separate tsconfig handling
     // Type checking runs separately via `npm run type-check`
