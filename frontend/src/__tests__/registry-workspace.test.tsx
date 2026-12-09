@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import Home from '@/app/page';
 import { enrichNpi } from '@/lib/api';
@@ -44,14 +44,15 @@ it('keeps CMS information when the registry lookup fails', async () => {
   await waitFor(() => expect(screen.getByTestId('profile')).toHaveTextContent('CMS name 123'));
 });
 
-it('manually toggles the review workspace from the title bar', () => {
-  render(<Home />);
-  const workspace = screen.getByLabelText('Physician audit workspace');
-  expect(workspace).not.toHaveClass('hidden');
+it('manually toggles the review workspace inside the workspace rail', () => {
+  const { container } = render(<Home />);
+  expect(within(screen.getByRole('banner')).queryByRole('button', { name: /review workspace/i })).not.toBeInTheDocument();
+  const panel = container.querySelector('#review-workspace-panel');
+  expect(panel).not.toHaveClass('hidden');
   fireEvent.click(screen.getByRole('button', { name: 'Hide review workspace' }));
-  expect(workspace).toHaveClass('hidden');
+  expect(panel).toHaveClass('hidden');
   fireEvent.click(screen.getByRole('button', { name: 'Show review workspace' }));
-  expect(workspace).not.toHaveClass('hidden');
+  expect(panel).not.toHaveClass('hidden');
 });
 
 it('scrolls to the workspace when a selection reopens it or is reselected', async () => {

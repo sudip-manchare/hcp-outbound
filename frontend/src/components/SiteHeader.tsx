@@ -1,17 +1,7 @@
-'use client';
-
 import Image from 'next/image';
 import Link from 'next/link';
-import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 
-type SiteHeaderProps = {
-  workspaceOpen?: boolean;
-  onToggleWorkspace?: () => void;
-};
-
-export function SiteHeader({ workspaceOpen, onToggleWorkspace }: SiteHeaderProps) {
-  const toggleLabel = workspaceOpen ? 'Hide review workspace' : 'Show review workspace';
-
+export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-canvas/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -25,23 +15,7 @@ export function SiteHeader({ workspaceOpen, onToggleWorkspace }: SiteHeaderProps
             <Link href="/#how-it-works" className="transition hover:text-fg">How it works</Link>
           </nav>
         </div>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <Link href="/about" className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-fg-2 transition hover:bg-subtle hover:text-fg">About us</Link>
-          {onToggleWorkspace && (
-            <button
-              type="button"
-              onClick={onToggleWorkspace}
-              aria-expanded={workspaceOpen}
-              aria-controls="review-workspace"
-              aria-label={toggleLabel}
-              title={toggleLabel}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-fg-2 transition hover:border-line-strong hover:text-fg"
-            >
-              {workspaceOpen ? <PanelRightClose size={14} /> : <PanelRightOpen size={14} />}
-              <span className="hidden sm:inline">{workspaceOpen ? 'Hide review' : 'Review workspace'}</span>
-            </button>
-          )}
-        </div>
+        <Link href="/about" className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-fg-2 transition hover:bg-subtle hover:text-fg">About us</Link>
       </div>
     </header>
   );

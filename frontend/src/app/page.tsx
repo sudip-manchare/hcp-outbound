@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Database, ExternalLink, FileCheck2, Loader2, MousePointerClick, PanelRightClose, Sparkles, X } from 'lucide-react';
+import { Check, Database, ExternalLink, FileCheck2, Loader2, MousePointerClick, PanelRightClose, PanelRightOpen, Sparkles, X } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { DisputeNotice, Physician, PortalStep } from '@/lib/types';
 import { CampaignConsole } from '@/components/CampaignConsole';
@@ -99,14 +99,14 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-canvas text-fg">
-      <SiteHeader workspaceOpen={workspaceOpen} onToggleWorkspace={() => setWorkspaceOpen((open) => !open)} />
+      <SiteHeader />
 
       <Hero />
 
-      <div className={clsx('mx-auto grid max-w-7xl items-start gap-6 px-4 pb-16 sm:px-6', workspaceOpen && 'xl:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]')}>
+      <div className={clsx('mx-auto grid max-w-7xl items-start gap-6 px-4 pb-16 sm:px-6', workspaceOpen ? 'xl:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]' : 'xl:grid-cols-[minmax(0,1fr)_3.25rem]')}>
         <section id="queue" aria-label="Campaign review queue" className="min-w-0 scroll-mt-20"><CampaignConsole onSelectPhysician={selectPhysician} selectedNpi={selectedPhysician?.npi ?? null} /></section>
-        <section id="review-workspace" ref={workspaceRef} aria-label="Physician audit workspace" className={clsx('min-w-0 scroll-mt-20 xl:sticky xl:top-20', !workspaceOpen && 'hidden')}>
-            <div className="card overflow-hidden">
+        <section id="review-workspace" ref={workspaceRef} aria-label="Physician audit workspace" className="min-w-0 scroll-mt-20 xl:sticky xl:top-20">
+          <div id="review-workspace-panel" className={clsx('card overflow-hidden', !workspaceOpen && 'hidden')}>
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-fg-3">Review workspace</p>
@@ -115,7 +115,7 @@ export default function Home() {
                 <div className="flex items-center gap-1.5">
                   {selectedPhysician && activeToken && <Link href={`/audit/${activeToken}`} target="_blank" className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-fg-2 transition hover:border-line-strong hover:text-fg"><ExternalLink size={13} />Open portal</Link>}
                   {selectedPhysician && <button onClick={resetWorkspace} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-fg-2 transition hover:bg-subtle hover:text-fg"><X size={13} />Clear</button>}
-                  <button onClick={() => setWorkspaceOpen(false)} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-fg-2 transition hover:bg-subtle hover:text-fg"><PanelRightClose size={13} />Hide</button>
+                  <button type="button" onClick={() => setWorkspaceOpen(false)} aria-expanded="true" aria-controls="review-workspace-panel" aria-label="Hide review workspace" className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-fg-2 transition hover:bg-subtle hover:text-fg"><PanelRightClose size={13} />Hide</button>
                 </div>
               </div>
               {selectedPhysician && <WorkflowSteps step={step} />}
@@ -123,7 +123,13 @@ export default function Home() {
               {selectedPhysician && registryError && <p role="alert" className="border-b border-line bg-warning-soft px-5 py-2.5 text-center text-xs text-warning-fg">{registryError}</p>}
               {workflowError && <p role="alert" className="mx-5 mt-4 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-xs text-danger-fg">{workflowError}</p>}
               <div className="xl:max-h-[calc(100vh-11rem)] xl:overflow-y-auto"><AnimatePresence mode="wait">{!selectedPhysician ? <EmptyWorkspace key="empty" /> : <motion.div key={`${selectedPhysician.npi}-${step}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .16 }} className="w-full min-w-0">{step === 'audit' && <AuditCard physician={selectedPhysician} auditToken={activeToken ?? ''} onDispute={handleDispute} loadingDispute={loadingDispute} />}{step === 'notice' && disputeNotice && <DisputeNoticeModal notice={disputeNotice} onContinue={handleEnroll} inline />}{step === 'enrolled' && <EnrollmentConfirmation physician={selectedPhysician} />}</motion.div>}</AnimatePresence></div>
-            </div>
+          </div>
+          <div className={clsx('flex justify-end', workspaceOpen && 'hidden')}>
+            <button type="button" onClick={() => setWorkspaceOpen(true)} aria-expanded="false" aria-controls="review-workspace-panel" aria-label="Show review workspace" className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-fg-2 shadow-sm transition hover:border-line-strong hover:text-fg xl:h-72 xl:w-full xl:flex-col xl:justify-center xl:px-0">
+              <PanelRightOpen size={15} />
+              <span className="text-xs font-medium xl:rotate-180 xl:[writing-mode:vertical-rl]">Review workspace</span>
+            </button>
+          </div>
         </section>
       </div>
 
