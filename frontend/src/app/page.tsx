@@ -42,16 +42,21 @@ export default function Home() {
     return () => { cancelled = true; };
   }, [selectedNpi]);
 
-  useEffect(() => {
-    if (!workspaceOpen || !selectedNpi) return;
+  const scrollToWorkspace = useCallback(() => {
     if (window.matchMedia?.('(min-width: 1280px)').matches) return;
     workspaceRef.current?.scrollIntoView?.({
       behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start',
     });
-  }, [selectedNpi, workspaceOpen]);
+  }, []);
+
+  useEffect(() => {
+    if (!workspaceOpen || !selectedNpi) return;
+    scrollToWorkspace();
+  }, [selectedNpi, workspaceOpen, scrollToWorkspace]);
 
   const selectPhysician = useCallback((physician: Physician) => {
+    if (workspaceOpen && physician.npi === selectedNpi) scrollToWorkspace();
     setWorkspaceOpen(true);
     if (physician.npi === selectedNpi) return;
     setRegistryLoading(true);
@@ -61,7 +66,7 @@ export default function Home() {
     setStep('audit');
     setDisputeNotice(null);
     setWorkflowError(null);
-  }, [selectedNpi]);
+  }, [scrollToWorkspace, selectedNpi, workspaceOpen]);
 
   const handleDispute = useCallback(async () => {
     if (!selectedPhysician || !auditToken) return;
