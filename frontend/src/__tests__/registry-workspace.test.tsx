@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import Home from '@/app/page';
 import { enrichNpi } from '@/lib/api';
@@ -42,4 +42,30 @@ it('keeps CMS information when the registry lookup fails', async () => {
   fireEvent.click(screen.getByRole('button', { name: '1111111111' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Showing the retained CMS information');
   await waitFor(() => expect(screen.getByTestId('profile')).toHaveTextContent('CMS name 123'));
+});
+
+it('manually toggles the review workspace inside the workspace rail', async () => {
+  const { container } = render(<Home />);
+  expect(within(screen.getByRole('banner')).queryByRole('button', { name: /review workspace/i })).not.toBeInTheDocument();
+  const panel = container.querySelector('#review-workspace-panel');
+  expect(panel).not.toHaveClass('hidden');
+  fireEvent.click(screen.getByRole('button', { name: 'Hide review workspace' }));
+  expect(panel).toHaveClass('hidden');
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Show review workspace' })).toHaveFocus());
+  fireEvent.click(screen.getByRole('button', { name: 'Show review workspace' }));
+  expect(panel).not.toHaveClass('hidden');
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Hide review workspace' })).toHaveFocus());
+});
+
+it('scrolls to the workspace when a selection reopens it or is reselected', async () => {
+  const scrollIntoView = vi.fn();
+  Object.defineProperty(window.HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView });
+  vi.mocked(enrichNpi).mockResolvedValueOnce(physician('1111111111').nppes);
+  render(<Home />);
+  fireEvent.click(screen.getByRole('button', { name: 'Hide review workspace' }));
+  fireEvent.click(screen.getByRole('button', { name: '1111111111' }));
+  await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+  scrollIntoView.mockClear();
+  fireEvent.click(screen.getByRole('button', { name: '1111111111' }));
+  expect(scrollIntoView).toHaveBeenCalled();
 });
