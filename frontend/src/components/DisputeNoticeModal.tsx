@@ -126,15 +126,18 @@ export function DisputeNoticeModal({ notice, onContinue, onDraftAnother, inline 
 
         {/* Disputed payments */}
         <Section icon={<Calendar size={12} />} title={`Disputed Payments (${notice.disputed_payments.length})`}>
-          {notice.disputed_payments.map((p) => (
-            <div key={`${p.id}-${p.payment_date}`} className="flex justify-between text-xs py-1 border-b border-line last:border-0">
-              <div>
-                <p className="text-fg font-medium">{p.nature_of_payment}</p>
-                <p className="text-fg-3">{p.payment_date}</p>
-              </div>
-              <span className="text-fg font-bold font-mono">${p.amount.toLocaleString()}</span>
-            </div>
-          ))}
+          <ul>
+            {notice.disputed_payments.map((p) => (
+              <li key={`${p.id}-${p.payment_date}`} className="flex justify-between gap-2 text-xs py-1 border-b border-line last:border-0">
+                <div className="min-w-0">
+                  <p className="text-fg font-medium">{p.nature_of_payment}</p>
+                  <p className="text-fg-3">{p.payment_date}</p>
+                  <p className="text-fg-3 break-all">CMS record ID: <span className="font-mono">{p.id}</span></p>
+                </div>
+                <span className="text-fg font-bold font-mono">${p.amount.toLocaleString()}</span>
+              </li>
+            ))}
+          </ul>
           <div className="flex justify-between pt-2 text-xs font-bold">
             <span className="text-fg-2">Total Disputed</span>
             <span className="text-fg font-mono">${notice.total_disputed_amount.toLocaleString()}</span>

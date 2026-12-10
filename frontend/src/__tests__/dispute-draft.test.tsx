@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { AuditPageClient } from '@/app/audit/[token]/AuditPageClient';
+import { DisputeNoticeModal } from '@/components/DisputeNoticeModal';
+import type { DisputeNotice } from '@/lib/types';
 
 afterEach(() => {
   cleanup();
@@ -93,4 +95,25 @@ it('returns to the respondent picker and drafts for a second manufacturer withou
     manufacturer_id: 'm-b',
     payment_records: [{ raw_cms_record_id: 'cms-b', payment_date: '2025-07-24' }],
   });
+});
+
+it('identifies each CMS record even when the payment details match', () => {
+  const notice: DisputeNotice = {
+    physician_name: 'Example Doctor', physician_npi: '1234567890', physician_credential: '',
+    physician_specialty: 'Not reported', physician_address: '',
+    manufacturer_name: 'Example Co', manufacturer_id: 'm-a', manufacturer_contact: 'Compliance Officer',
+    total_disputed_amount: 20, legal_citation: '42 CFR § 403.908',
+    generated_at: '2025-07-25', notice_id: 'notice-a',
+    disputed_payments: ['cms-101', 'cms-102'].map((id) => ({
+      id, payment_date: '2025-07-24', nature_of_payment: 'Food and Beverage', amount: 10,
+      manufacturer: 'Example Co', product_name: '', product_category: '', reviewed: false,
+      mismatch_score: 0, velocity_flag: false,
+    })),
+  };
+  render(<DisputeNoticeModal notice={notice} onContinue={vi.fn()} onDraftAnother={vi.fn()} />);
+
+  const rows = screen.getAllByRole('listitem');
+  expect(rows).toHaveLength(2);
+  expect(rows[0]).toHaveTextContent('CMS record ID: cms-101');
+  expect(rows[1]).toHaveTextContent('CMS record ID: cms-102');
 });
