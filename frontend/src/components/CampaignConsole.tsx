@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, DollarSign, Flag, RefreshCw, Search, Users }
 import { clsx } from 'clsx';
 import type { Physician } from '@/lib/types';
 import { getDoctors, pullLatestCmsData } from '@/lib/api';
-import { DoctorTable } from './DoctorTable';
+import { DoctorTable, type QueueSort, type QueueSortKey } from './DoctorTable';
 import { Spinner } from './Spinner';
 
 interface CampaignConsoleProps {
@@ -26,6 +26,7 @@ export function CampaignConsole({ onSelectPhysician, selectedNpi: controlledNpi 
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<FilterId>('all');
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<QueueSort>({ key: 'total_amount', direction: 'desc' });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [ingesting, setIngesting] = useState(false);
@@ -61,10 +62,19 @@ export function CampaignConsole({ onSelectPhysician, selectedNpi: controlledNpi 
       return matchesQuery && matchesFilter;
     });
   }, [filter, physicians, query]);
+  const sortedPhysicians = useMemo(() => {
+    const { key, direction } = sort;
+    return [...filteredPhysicians].sort((a, b) => {
+      const comparison = key === 'name'
+        ? a.nppes.last_name.localeCompare(b.nppes.last_name)
+        : (a[key] ?? 0) - (b[key] ?? 0);
+      return direction === 'asc' ? comparison : -comparison;
+    });
+  }, [filteredPhysicians, sort]);
   const totalPages = Math.max(1, Math.ceil(filteredPhysicians.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const pageStart = (currentPage - 1) * PAGE_SIZE;
-  const visiblePhysicians = filteredPhysicians.slice(pageStart, pageStart + PAGE_SIZE);
+  const visiblePhysicians = sortedPhysicians.slice(pageStart, pageStart + PAGE_SIZE);
   const firstVisible = filteredPhysicians.length ? pageStart + 1 : 0;
   const lastVisible = Math.min(pageStart + PAGE_SIZE, filteredPhysicians.length);
   const selectFilter = (nextFilter: FilterId) => {
@@ -73,6 +83,13 @@ export function CampaignConsole({ onSelectPhysician, selectedNpi: controlledNpi 
   };
   const updateQuery = (nextQuery: string) => {
     setQuery(nextQuery);
+    setPage(1);
+  };
+  const handleSort = (key: QueueSortKey) => {
+    setSort((current) => ({
+      key,
+      direction: key === current.key && current.direction === 'desc' ? 'asc' : 'desc',
+    }));
     setPage(1);
   };
 
@@ -133,7 +150,7 @@ export function CampaignConsole({ onSelectPhysician, selectedNpi: controlledNpi 
         </div>
 
         {loading ? <div className="grid min-h-72 place-items-center rounded-xl border border-dashed border-line"><div className="text-center"><Spinner size={22} className="mx-auto" /><p className="mt-3 text-xs text-fg-3">Loading records…</p></div></div> : <>
-          <DoctorTable physicians={visiblePhysicians} selectedNpi={activeNpi} onSelect={handleSelect} />
+          <DoctorTable physicians={visiblePhysicians} selectedNpi={activeNpi} onSelect={handleSelect} sort={sort} onSort={handleSort} />
           {filteredPhysicians.length > 0 && <nav aria-label="Review queue pagination" className="flex items-center justify-between gap-3 text-xs">
             <p className="text-fg-3">Showing <span className="font-medium text-fg-2">{firstVisible}–{lastVisible}</span> of {filteredPhysicians.length}</p>
             <div className="flex items-center gap-1.5">
