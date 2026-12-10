@@ -63,6 +63,7 @@ export function AuditPageClient({ auditToken }: AuditPageClientProps) {
         <DisputeNoticeModal
           notice={notice}
           onContinue={() => setStep('enrolled')}
+          onDraftAnother={() => setStep('audit')}
           inline
         />
       )}

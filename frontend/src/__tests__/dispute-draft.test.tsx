@@ -54,3 +54,43 @@ it('sends only eligible records belonging to the explicitly selected respondent'
     payment_records: [{ raw_cms_record_id: 'selected', payment_date: '2025-07-24' }],
   });
 });
+
+it('returns to the respondent picker and drafts for a second manufacturer without reloading', async () => {
+  const physician = {
+    npi: '1234567890',
+    nppes: { first_name: 'Example', last_name: 'Doctor', address: {} },
+    total_amount: 20,
+    unreviewed_count: 2,
+    payments: ['a', 'b'].map((id) => ({
+      id: `cms-${id}`, manufacturer_id: `m-${id}`, manufacturer: `Example ${id}`,
+      amount: 10, payment_date: '2025-07-24', reviewed: false,
+    })),
+  };
+  const noticeFor = (id: string) => ({
+    manufacturer_id: `m-${id}`, manufacturer_name: `Example ${id}`, disputed_payments: [],
+    total_disputed_amount: 10, generated_at: '2025-07-25', notice_id: `notice-${id}`,
+  });
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ physician }) })
+    .mockResolvedValueOnce({ ok: true, json: async () => noticeFor('a') })
+    .mockResolvedValueOnce({ ok: true, json: async () => noticeFor('b') });
+  vi.stubGlobal('fetch', fetchMock);
+  render(<AuditPageClient auditToken="test-audit-token" />);
+
+  fireEvent.change(await screen.findByRole('combobox', { name: 'Respondent manufacturer' }), { target: { value: 'm-a' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Prepare dispute draft' }));
+  expect(await screen.findByText('notice-a')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Draft for another manufacturer' }));
+
+  const picker = screen.getByRole('combobox', { name: 'Respondent manufacturer' });
+  expect(picker).toHaveValue('');
+  fireEvent.change(picker, { target: { value: 'm-b' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Prepare dispute draft' }));
+
+  expect(await screen.findByText('notice-b')).toBeInTheDocument();
+  expect(fetchMock).toHaveBeenCalledTimes(3);
+  expect(JSON.parse(fetchMock.mock.calls[2][1].body)).toMatchObject({
+    manufacturer_id: 'm-b',
+    payment_records: [{ raw_cms_record_id: 'cms-b', payment_date: '2025-07-24' }],
+  });
+});

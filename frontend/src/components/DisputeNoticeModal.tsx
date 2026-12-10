@@ -68,10 +68,11 @@ export function DisputeRespondentPicker({ payments, onDispute, loading }: Disput
 interface DisputeNoticeModalProps {
   notice: DisputeNotice;
   onContinue: () => void;
+  onDraftAnother: () => void;
   inline?: boolean;
 }
 
-export function DisputeNoticeModal({ notice, onContinue, inline = false }: DisputeNoticeModalProps) {
+export function DisputeNoticeModal({ notice, onContinue, onDraftAnother, inline = false }: DisputeNoticeModalProps) {
   const formattedDate = new Date(notice.generated_at).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
@@ -160,6 +161,13 @@ export function DisputeNoticeModal({ notice, onContinue, inline = false }: Dispu
         <p className="text-center text-xs text-fg-3 mt-2">
           Keep a secure record and receive future review signals
         </p>
+        <button
+          type="button"
+          onClick={onDraftAnother}
+          className="mt-2 w-full rounded-lg border border-line px-3 py-2 text-sm font-semibold text-fg hover:bg-subtle"
+        >
+          Draft for another manufacturer
+        </button>
       </div>
     </div>
   );
