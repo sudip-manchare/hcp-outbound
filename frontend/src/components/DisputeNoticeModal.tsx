@@ -1,15 +1,78 @@
 'use client';
 
+import { useState } from 'react';
 import { FileText, CheckCircle, ChevronRight, Calendar, User, Building } from 'lucide-react';
-import type { DisputeNotice } from '@/lib/types';
+import type { CmsPayment, DisputeNotice, DisputeSelection } from '@/lib/types';
+
+interface DisputeRespondentPickerProps {
+  payments: CmsPayment[];
+  onDispute: (selection: DisputeSelection) => void;
+  loading?: boolean;
+}
+
+export function DisputeRespondentPicker({ payments, onDispute, loading }: DisputeRespondentPickerProps) {
+  const [manufacturerId, setManufacturerId] = useState('');
+  const respondents = new Map<string, { name: string; payments: CmsPayment[] }>();
+  const unreviewed = payments.filter((payment) => !payment.reviewed);
+  for (const payment of unreviewed) {
+    const id = payment.manufacturer_id;
+    if (!id?.trim() || !payment.id?.trim()) continue;
+    const respondent = respondents.get(id) ?? { name: payment.manufacturer, payments: [] };
+    respondent.payments.push(payment);
+    respondents.set(id, respondent);
+  }
+
+  if (!unreviewed.length) return null;
+  if (!respondents.size) {
+    return <p className="text-xs text-fg-3">No unreviewed payments have both a manufacturer ID and a CMS record ID for drafting.</p>;
+  }
+
+  const selected = respondents.get(manufacturerId);
+  const draftPayments = selected?.payments.slice(0, 50) ?? [];
+  return (
+    <section aria-label="Prepare a dispute draft" className="space-y-2 rounded-xl border border-line p-3">
+      <label className="block text-sm font-semibold text-fg">
+        Respondent manufacturer
+        <select
+          className="mt-1 block w-full rounded-md border border-line bg-surface p-2 text-sm font-normal"
+          value={manufacturerId}
+          onChange={(event) => setManufacturerId(event.target.value)}
+          disabled={loading}
+        >
+          <option value="">Choose one respondent</option>
+          {[...respondents].map(([id, respondent]) => <option key={id} value={id}>{respondent.name} ({id})</option>)}
+        </select>
+      </label>
+      {selected && (
+        <p className="text-xs text-fg-3">
+          {selected.payments.length > draftPayments.length
+            ? 'Only the first 50 eligible payments for this respondent will be included.'
+            : `${draftPayments.length} eligible payment(s) will be included for this respondent.`}
+        </p>
+      )}
+      <button
+        type="button"
+        disabled={loading || !draftPayments.length}
+        onClick={() => onDispute({
+          manufacturer_id: manufacturerId,
+          payment_records: draftPayments.map(({ id, payment_date }) => ({ raw_cms_record_id: id, payment_date })),
+        })}
+        className="rounded-md bg-accent px-3 py-2 text-sm font-semibold text-on-accent disabled:opacity-50"
+      >
+        {loading ? 'Preparing draft…' : 'Prepare dispute draft'}
+      </button>
+    </section>
+  );
+}
 
 interface DisputeNoticeModalProps {
   notice: DisputeNotice;
   onContinue: () => void;
+  onDraftAnother: () => void;
   inline?: boolean;
 }
 
-export function DisputeNoticeModal({ notice, onContinue, inline = false }: DisputeNoticeModalProps) {
+export function DisputeNoticeModal({ notice, onContinue, onDraftAnother, inline = false }: DisputeNoticeModalProps) {
   const formattedDate = new Date(notice.generated_at).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
@@ -57,20 +120,24 @@ export function DisputeNoticeModal({ notice, onContinue, inline = false }: Dispu
         {/* Manufacturer info */}
         <Section icon={<Building size={12} />} title="Respondent Manufacturer">
           <Field label="Name" value={notice.manufacturer_name} />
+          <Field label="Manufacturer ID" value={notice.manufacturer_id} mono />
           <Field label="Compliance Contact" value={notice.manufacturer_contact} />
         </Section>
 
         {/* Disputed payments */}
         <Section icon={<Calendar size={12} />} title={`Disputed Payments (${notice.disputed_payments.length})`}>
-          {notice.disputed_payments.map((p) => (
-            <div key={p.id} className="flex justify-between text-xs py-1 border-b border-line last:border-0">
-              <div>
-                <p className="text-fg font-medium">{p.nature_of_payment}</p>
-                <p className="text-fg-3">{p.payment_date}</p>
-              </div>
-              <span className="text-fg font-bold font-mono">${p.amount.toLocaleString()}</span>
-            </div>
-          ))}
+          <ul>
+            {notice.disputed_payments.map((p) => (
+              <li key={`${p.id}-${p.payment_date}`} className="flex justify-between gap-2 text-xs py-1 border-b border-line last:border-0">
+                <div className="min-w-0">
+                  <p className="text-fg font-medium">{p.nature_of_payment}</p>
+                  <p className="text-fg-3">{p.payment_date}</p>
+                  <p className="text-fg-3 break-all">CMS record ID: <span className="font-mono">{p.id}</span></p>
+                </div>
+                <span className="text-fg font-bold font-mono">${p.amount.toLocaleString()}</span>
+              </li>
+            ))}
+          </ul>
           <div className="flex justify-between pt-2 text-xs font-bold">
             <span className="text-fg-2">Total Disputed</span>
             <span className="text-fg font-mono">${notice.total_disputed_amount.toLocaleString()}</span>
@@ -97,6 +164,13 @@ export function DisputeNoticeModal({ notice, onContinue, inline = false }: Dispu
         <p className="text-center text-xs text-fg-3 mt-2">
           Keep a secure record and receive future review signals
         </p>
+        <button
+          type="button"
+          onClick={onDraftAnother}
+          className="mt-2 w-full rounded-lg border border-line px-3 py-2 text-sm font-semibold text-fg hover:bg-subtle"
+        >
+          Draft for another manufacturer
+        </button>
       </div>
     </div>
   );

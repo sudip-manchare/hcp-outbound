@@ -1,3 +1,5 @@
+from datetime import date
+
 from pydantic import BaseModel, Field
 
 
@@ -29,6 +31,11 @@ class CampaignDispatchRequest(BaseModel):
     channel: str = Field(default="portal_link")
 
 
+class DisputePaymentRecord(BaseModel):
+    raw_cms_record_id: str = Field(pattern=r"\S")
+    payment_date: date = Field(lt=date.max)
+
+
 class DisputeGenerateRequest(BaseModel):
     """Request body for generating a 42 CFR § 403.908 dispute notice draft.
 
@@ -43,3 +50,5 @@ class DisputeGenerateRequest(BaseModel):
         min_length=10,
         description="Signed audit portal token issued by campaign dispatch.",
     )
+    manufacturer_id: str = Field(pattern=r"\S")
+    payment_records: list[DisputePaymentRecord] = Field(min_length=1, max_length=50)
