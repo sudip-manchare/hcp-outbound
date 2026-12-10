@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { DisputeNotice, Physician } from '@/lib/types';
+import type { DisputeNotice, DisputeSelection, Physician } from '@/lib/types';
 import { AuditCard } from '@/components/AuditCard';
 import { DisputeNoticeModal } from '@/components/DisputeNoticeModal';
 import { EnrollmentConfirmation } from '@/components/EnrollmentConfirmation';
@@ -30,11 +30,12 @@ export function AuditPageClient({ auditToken }: AuditPageClientProps) {
     return () => { active = false; };
   }, [auditToken]);
 
-  const handleDispute = async () => {
+  const handleDispute = async (selection: DisputeSelection) => {
     if (!physician) return;
+    setError(null);
     setLoadingDispute(true);
     try {
-      const generated = await generateDispute(physician.npi, auditToken);
+      const generated = await generateDispute(physician.npi, auditToken, selection);
       setNotice(generated);
       setStep('notice');
     } catch {

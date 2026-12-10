@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Database, ExternalLink, FileCheck2, Loader2, MousePointerClick, PanelRightClose, PanelRightOpen, Sparkles, X } from 'lucide-react';
 import { clsx } from 'clsx';
-import type { DisputeNotice, Physician, PortalStep } from '@/lib/types';
+import type { DisputeNotice, DisputeSelection, Physician, PortalStep } from '@/lib/types';
 import { CampaignConsole } from '@/components/CampaignConsole';
 import { AuditCard } from '@/components/AuditCard';
 import { DisputeNoticeModal } from '@/components/DisputeNoticeModal';
@@ -70,11 +70,12 @@ export default function Home() {
     setWorkflowError(null);
   }, [scrollToWorkspace, selectedNpi, workspaceOpen]);
 
-  const handleDispute = useCallback(async () => {
+  const handleDispute = useCallback(async (selection: DisputeSelection) => {
     if (!selectedPhysician || !auditToken) return;
+    setWorkflowError(null);
     setLoadingDispute(true);
     try {
-      const notice = await generateDispute(selectedPhysician.npi, auditToken);
+      const notice = await generateDispute(selectedPhysician.npi, auditToken, selection);
       setDisputeNotice(notice);
       setStep('notice');
     } catch {

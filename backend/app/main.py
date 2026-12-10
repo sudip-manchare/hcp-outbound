@@ -14,7 +14,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo.errors import DuplicateKeyError
 
 from app.core.config import get_settings
-from app.core.database import close_db, from_bson, get_db
+from app.core.database import close_db, from_bson, get_db, payment_day_filter
 from app.models.documents import AuditToken, CmsPayment
 from app.models.schema import (
     CMSIngestionRequest,
@@ -473,6 +473,7 @@ async def get_audit_card(
             "mismatch_score": 1, "recipient_first_name": 1, "recipient_last_name": 1,
             "recipient_specialty": 1, "recipient_city": 1, "recipient_state": 1,
             "recipient_zip_code": 1,
+            "manufacturer_id": 1,
         },
     ).sort("payment_date", -1).limit(200)
     rows = [from_bson(r) for r in await cursor.to_list(length=200)]
@@ -486,6 +487,7 @@ async def get_audit_card(
             "id": r["raw_cms_record_id"],
             "payment_date": r["payment_date"].date().isoformat(),
             "manufacturer": r["manufacturer_name"],
+            "manufacturer_id": r.get("manufacturer_id"),
             "nature_of_payment": r["payment_type"] or "Not reported",
             "amount": float(r["amount_usd"]),
             "product_name": r["product_name"] or "Not reported",
@@ -538,7 +540,7 @@ async def get_audit_card(
 # Dispute generation route (token-based auth, no admin key)
 # FIX: This route was entirely missing. The frontend called POST /api/dispute/generate
 # which resulted in a network error. Now it validates the audit token, verifies
-# the NPI binding, selects unreviewed payments, and returns a DisputeNotice.
+# the NPI binding, verifies the selected respondent's payments, and returns a DisputeNotice.
 # ---------------------------------------------------------------------------
 
 @app.post("/api/dispute/generate", status_code=status.HTTP_201_CREATED)
@@ -562,22 +564,38 @@ async def generate_dispute(
             detail="The audit token is not issued for the requested NPI.",
         )
 
-    # Fetch unreviewed payments eligible for dispute.
+    selected = {(record.raw_cms_record_id, record.payment_date) for record in request.payment_records}
+    if len(selected) != len(request.payment_records):
+        raise HTTPException(status_code=422, detail="Select each payment record only once.")
+
     cursor = db[CmsPayment.Settings.name].find(
-        {"recipient_npi": request.npi, "is_reviewed": {"$ne": True}},
+        {
+            "recipient_npi": request.npi,
+            "manufacturer_id": request.manufacturer_id,
+            "is_reviewed": {"$ne": True},
+            "$or": [
+                payment_day_filter(record.raw_cms_record_id, record.payment_date)
+                for record in request.payment_records
+            ],
+        },
         {
             "_id": 0, "raw_cms_record_id": 1, "payment_date": 1, "manufacturer_name": 1,
-            "manufacturer_id": 1, "payment_type": 1, "amount_usd": 1, "product_name": 1,
+            "recipient_npi": 1, "manufacturer_id": 1, "payment_type": 1, "amount_usd": 1, "product_name": 1,
             "recipient_first_name": 1, "recipient_last_name": 1, "recipient_specialty": 1,
             "recipient_city": 1, "recipient_state": 1,
         },
-    ).sort("payment_date", -1).limit(50)
-    payments = [from_bson(r) for r in await cursor.to_list(length=50)]
+    ).sort([("payment_date", -1), ("raw_cms_record_id", 1)])
+    payments = [from_bson(r) for r in await cursor.to_list(length=len(selected) + 1)]
 
-    if not payments:
+    matched = {
+        (p["raw_cms_record_id"], p["payment_date"].date())
+        for p in payments
+        if p["recipient_npi"] == request.npi and p["manufacturer_id"] == request.manufacturer_id
+    }
+    if len(payments) != len(selected) or matched != selected:
         raise HTTPException(
             status_code=422,
-            detail="No unreviewed payments found. All entries have already been reviewed.",
+            detail="Every selected payment must be unreviewed and belong to the requested respondent and NPI.",
         )
 
     first = payments[0]
@@ -615,7 +633,8 @@ async def generate_dispute(
         "physician_credential": "",
         "physician_specialty": first.get("recipient_specialty") or "Not reported",
         "physician_address": physician_address,
-        "manufacturer_name": payments[0]["manufacturer_name"] or "Unknown Reporting Entity",
+        "manufacturer_id": request.manufacturer_id,
+        "manufacturer_name": first["manufacturer_name"] or "Unknown Reporting Entity",
         "manufacturer_contact": "Compliance Officer",
         "disputed_payments": disputed_payments,
         "total_disputed_amount": sum(float(p["amount_usd"]) for p in payments),
