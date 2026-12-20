@@ -54,6 +54,7 @@ export function AuditPageClient({ auditToken }: AuditPageClientProps) {
           auditToken={auditToken}
           onDispute={handleDispute}
           loadingDispute={loadingDispute}
+          canExplain={false}
           mobile
         />
       )}
