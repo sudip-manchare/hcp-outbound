@@ -3,13 +3,14 @@
 import { useMemo, useState } from 'react';
 import { Building2, CheckCircle2, ChevronDown, Clock3, DollarSign, Info, ShieldCheck, Sparkles, Utensils } from 'lucide-react';
 import { clsx } from 'clsx';
-import type { Physician, RiskTriageAssessment } from '@/lib/types';
+import type { DisputeSelection, Physician, RiskTriageAssessment } from '@/lib/types';
 import { createRiskTriage } from '@/lib/api';
+import { DisputeRespondentPicker } from './DisputeNoticeModal';
 import { RiskExplanationCard } from './RiskExplanationCard';
 
-interface AuditCardProps { physician: Physician; auditToken: string; onDispute: () => void; loadingDispute?: boolean; mobile?: boolean; riskAssessment?: RiskTriageAssessment; }
+interface AuditCardProps { physician: Physician; auditToken: string; onDispute: (selection: DisputeSelection) => void; loadingDispute?: boolean; mobile?: boolean; riskAssessment?: RiskTriageAssessment; }
 
-export function AuditCard({ physician, mobile = false, riskAssessment }: AuditCardProps) {
+export function AuditCard({ physician, auditToken, onDispute, loadingDispute, mobile = false, riskAssessment }: AuditCardProps) {
   const [generatedAssessment, setGeneratedAssessment] = useState<RiskTriageAssessment | null>(null);
   const [triageError, setTriageError] = useState<string | null>(null);
   const [triagingPaymentId, setTriagingPaymentId] = useState<string | null>(null);
@@ -66,6 +67,7 @@ export function AuditCard({ physician, mobile = false, riskAssessment }: AuditCa
           <div className="flex shrink-0 items-center gap-3"><p className="text-sm font-semibold text-fg tabular">${payment.amount.toLocaleString()}</p><button onClick={() => void explainPayment(payment)} disabled={triagingPaymentId !== null} className="inline-flex items-center gap-1 rounded-md bg-accent-soft px-2 py-1 text-[11px] font-medium text-accent-soft-fg transition hover:brightness-95 disabled:opacity-50"><Sparkles size={11} />{triagingPaymentId === payment.id ? 'Explaining…' : 'Explain'}</button></div>
         </li>)}</ul>
       </section> : <div className="rounded-xl border border-line p-5 text-center"><CheckCircle2 size={20} className="mx-auto text-success" /><p className="mt-2 text-sm font-medium text-fg">No flagged payments await review.</p></div>}
+      {auditToken && <DisputeRespondentPicker payments={physician.payments} onDispute={onDispute} loading={loadingDispute} />}
       {topManufacturers.length > 0 && <section aria-label="Reporting organizations"><h3 className="mb-2.5 flex items-center gap-1.5 text-sm font-semibold text-fg"><Building2 size={14} className="text-fg-3" />Top reporting companies</h3><div className="grid grid-cols-2 gap-2.5">{topManufacturers.map((manufacturer) => <div key={manufacturer.name} className="rounded-xl border border-line px-3.5 py-2.5"><p className="truncate text-xs text-fg-2">{manufacturer.name}</p><p className="mt-0.5 text-sm font-semibold text-fg tabular">${manufacturer.total_amount.toLocaleString()}</p></div>)}</div></section>}
       {physician.nppes.enriched_at && <RegistryDetails physician={physician} />}
     </div>

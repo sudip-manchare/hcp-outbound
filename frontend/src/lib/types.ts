@@ -34,6 +34,7 @@ export interface CmsPayment {
   id: string;
   payment_date: string;
   manufacturer: string;
+  manufacturer_id?: string | null;
   nature_of_payment: string; // 'Food and Beverage', 'Consulting Fee', etc.
   amount: number;
   product_name: string;
@@ -185,12 +186,18 @@ export interface ManufacturerSummary {
   payment_count: number;
 }
 
+export interface DisputeSelection {
+  manufacturer_id: string;
+  payment_records: { raw_cms_record_id: string; payment_date: string }[];
+}
+
 export interface DisputeNotice {
   physician_name: string;
   physician_npi: string;
   physician_credential: string;
   physician_specialty: string;
   physician_address: string;
+  manufacturer_id: string;
   manufacturer_name: string;
   manufacturer_contact: string;
   disputed_payments: CmsPayment[];

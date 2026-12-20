@@ -283,7 +283,7 @@ QUEUE_PROJECTION = {
     "_id": 0, "raw_cms_record_id": 1, "payment_date": 1, "recipient_npi": 1,
     "recipient_first_name": 1, "recipient_last_name": 1, "recipient_specialty": 1,
     "recipient_city": 1, "recipient_state": 1, "recipient_zip_code": 1,
-    "manufacturer_name": 1, "payment_type": 1, "amount_usd": 1, "product_name": 1,
+    "manufacturer_name": 1, "manufacturer_id": 1, "payment_type": 1, "amount_usd": 1, "product_name": 1,
     "is_reviewed": 1, "mismatch_score": 1, "current_risk_score": 1, "current_risk_model_version": 1,
 }
 
@@ -350,7 +350,8 @@ async def list_review_queue(db: AsyncIOMotorDatabase, *, limit: int = 5000) -> d
         mismatch_score = float(data.get("mismatch_score") or 0)
         physician["payments"].append({
             "id": data["raw_cms_record_id"], "payment_date": data["payment_date"].date().isoformat(),
-            "manufacturer": data["manufacturer_name"], "nature_of_payment": payment_type,
+            "manufacturer": data["manufacturer_name"], "manufacturer_id": data.get("manufacturer_id"),
+            "nature_of_payment": payment_type,
             "amount": amount, "product_name": data.get("product_name") or "Not reported",
             "product_category": "", "reviewed": bool(data.get("is_reviewed")),
             "mismatch_score": mismatch_score,

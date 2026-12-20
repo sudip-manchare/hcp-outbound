@@ -4,6 +4,7 @@ import type {
   SendAlertRequest,
   SendAlertResponse,
   DisputeNotice,
+  DisputeSelection,
   NppesEnrichment,
   RiskTriageAssessment,
   CmsIngestionResult,
@@ -183,10 +184,10 @@ export function sendAlert(req: SendAlertRequest): Promise<SendAlertResponse> {
 /**
  * Generate a 42 CFR § 403.908 dispute notice.
  */
-export function generateDispute(npi: string, auditToken: string): Promise<DisputeNotice> {
+export function generateDispute(npi: string, auditToken: string, selection: DisputeSelection): Promise<DisputeNotice> {
   return apiFetch<DisputeNotice>('/api/dispute/generate', {
     method: 'POST',
-    body: JSON.stringify({ npi, audit_token: auditToken }),
+    body: JSON.stringify({ ...selection, npi, audit_token: auditToken }),
   });
 }
 
